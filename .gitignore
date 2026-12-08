@@ -1,0 +1,37 @@
+# Rust
+target/
+**/*.pdb
+
+# WASM (scripts/wasm_build.sh)
+pkg/
+wasm-pack.log
+frontend/src/wasm/
+frontend/public/optimization/
+
+# Simulation output (default output directories)
+/output/
+/out/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/.env
+frontend/.env.*
+*.log
+
+# Deployment and tools
+.vercel
+.serena/
+
+# Editors and OS
+.vscode/settings.json
+.vscode/launch.json
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Local files
+secret_*

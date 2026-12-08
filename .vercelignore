@@ -1,0 +1,11 @@
+# Files the Vercel build (scripts/vercel-build.sh) does not need.
+# It builds the Rust crate to WASM (src/, Cargo.toml, Cargo.lock) and the frontend.
+target/
+pkg/
+frontend/node_modules/
+frontend/dist/
+frontend/src/wasm/
+docs/
+tests/
+.github/
+.claude/
