@@ -5,7 +5,7 @@
 
 use crate::config::{Config, MemorySource, NoFiles, convert_legacy};
 use crate::montecarlo::{CaseResult, Dispersion, impact_statistics, run_case};
-use crate::output::Summary;
+use crate::output::{Provenance, Summary};
 use crate::sim::simulate;
 use crate::vehicle::Vehicle;
 use serde::Serialize;
@@ -23,20 +23,21 @@ fn to_json(value: &impl Serialize) -> Result<String, JsError> {
 }
 
 /// Vehicle of a configuration; errors list every invalid value
-fn load(config_json: &str) -> Result<(Vehicle, Vec<crate::config::Issue>), JsError> {
+fn load(config_json: &str) -> Result<(Config, Vehicle, Vec<crate::config::Issue>), JsError> {
     let config =
         Config::from_json(config_json).map_err(|e| JsError::new(&format!("configuration: {e}")))?;
-    Vehicle::load(&config, &NoFiles).map_err(|report| {
+    let (vehicle, warnings) = Vehicle::load(&config, &NoFiles).map_err(|report| {
         let lines: Vec<String> = report.errors.iter().map(|e| e.to_string()).collect();
         JsError::new(&format!("invalid configuration:\n{}", lines.join("\n")))
-    })
+    })?;
+    Ok((config, vehicle, warnings))
 }
 
 /// Fly the vehicle and its released bodies. Returns
 /// `{ trajectory: Sample[], events: FlightEvent[], bodies: Body[], summary, warnings }`
 #[wasm_bindgen]
 pub fn simulate_json(config_json: &str) -> Result<String, JsError> {
-    let (vehicle, warnings) = load(config_json)?;
+    let (config, vehicle, warnings) = load(config_json)?;
     let flight = simulate(&vehicle);
     let summary = Summary::new(&vehicle, &flight);
     to_json(&json!({
@@ -44,6 +45,7 @@ pub fn simulate_json(config_json: &str) -> Result<String, JsError> {
         "events": flight.events,
         "bodies": flight.bodies,
         "summary": summary,
+        "provenance": Provenance::new(&config).map_err(|e| JsError::new(&e.to_string()))?,
         "warnings": warnings,
     }))
 }
@@ -97,7 +99,7 @@ pub fn monte_carlo_case_json(
     seed: u32,
     index: u32,
 ) -> Result<String, JsError> {
-    let (vehicle, _) = load(config_json)?;
+    let (_, vehicle, _) = load(config_json)?;
     let dispersion: Dispersion = serde_json::from_str(dispersion_json)
         .map_err(|e| JsError::new(&format!("dispersion: {e}")))?;
     to_json(&run_case(&vehicle, &dispersion, u64::from(seed), index))

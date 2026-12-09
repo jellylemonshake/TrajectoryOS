@@ -11,6 +11,7 @@ pub mod optimization;
 pub mod output;
 pub mod physics;
 pub mod sim;
+pub mod sixdof;
 pub mod vehicle;
 
 // Native only: file access, threads and stdio (the web app uses `wasm`)

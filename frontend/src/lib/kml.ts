@@ -63,7 +63,7 @@ ${impact}`
 <kml xmlns="http://www.opengis.net/kml/2.2">
   <Document>
     <name>${name} Trajectory</name>
-    <description>OpenTsiolkovsky simulation trajectory for ${name}</description>
+    <description>TrajectoryOS simulation trajectory for ${name}</description>
 
     <Style id="trajectoryLine">
       <LineStyle>

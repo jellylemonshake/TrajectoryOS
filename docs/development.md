@@ -1,4 +1,4 @@
-# OpenTsiolkovsky 開発ガイド
+# TrajectoryOS 開発ガイド
 
 開発者向けのプロジェクト構成とよくある開発タスクを説明します。
 

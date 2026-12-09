@@ -98,8 +98,8 @@ const BASEMAPS: Record<Basemap, { layers: { path: string; max: number }[]; credi
 /** Scene colours from the current theme's CSS tokens. */
 function palette() {
   return {
-    paper: Color.fromCssColorString(cssVar('--bg') || '#f2f1ed'),
-    ink: Color.fromCssColorString(cssVar('--ink') || '#1d1c1a'),
+    paper: Color.fromCssColorString(cssVar('--bg') || '#F3F6FB'),
+    ink: Color.fromCssColorString(cssVar('--ink') || '#0E2340'),
     halo: Color.fromCssColorString(cssVar('--surface') || '#ffffff'),
   }
 }
@@ -125,7 +125,7 @@ function applySceneTheme(viewer: Viewer, theme: Theme) {
   const { scene } = viewer
   // A flat, map-like globe on paper rather than a planet in space.
   scene.backgroundColor = palette().paper
-  scene.globe.baseColor = Color.fromCssColorString(theme === 'dark' ? '#2b2c2a' : '#e6e8e4')
+  scene.globe.baseColor = Color.fromCssColorString(theme === 'dark' ? '#0F2038' : '#E6EDF7')
 }
 
 function createViewer(container: HTMLElement, basemap: Basemap, theme: Theme): Viewer {
@@ -197,7 +197,7 @@ function buildScene(viewer: Viewer, track: Track, reference: Track | null, layer
   viewer.entities.removeAll()
   const { samples } = track
   const { ink, halo } = palette()
-  const signal = Color.fromCssColorString(cssVar('--signal') || '#e2491b')
+  const signal = Color.fromCssColorString(cssVar('--signal') || '#1D5FC1')
 
   // Pinned earlier result, for comparison.
   if (reference) {

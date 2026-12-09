@@ -44,8 +44,14 @@ export function Header(props: {
   const context = simulating ? props.context : opt?.context
   const source = context?.history[context.history.length - 1]
   return (
-    <header className="relative z-30 flex h-12 shrink-0 items-center gap-1 border-b border-line bg-surface px-2 sm:gap-1.5 sm:px-3">
-      <span className="mr-1 hidden shrink-0 text-[14px] font-semibold tracking-tight xl:block">OpenTsiolkovsky</span>
+    <header className="relative z-30 flex h-14 shrink-0 items-center gap-1.5 border-b border-line bg-surface px-3 shadow-[0_1px_2px_rgba(14,35,64,.06)] sm:gap-2 sm:px-4">
+      <span className="mr-1 flex shrink-0 items-center gap-1 font-semibold tracking-tight" aria-label="TrajectoryOS">
+        <img src="/logo.svg" alt="" className="h-7 w-7" />
+        <span className="hidden text-[15px] sm:inline">
+          <span className="text-ink">Trajectory</span>
+          <span className="text-signal">OS</span>
+        </span>
+      </span>
       <WorkspaceSwitch value={props.workspace} onChange={props.onWorkspace} optimizing={!!opt?.running} />
       <div className="flex min-w-0 flex-1 items-center gap-0.5">
         <div className="flex min-w-0 max-w-[28rem] items-center">
@@ -138,7 +144,7 @@ function WorkspaceSwitch({ value, onChange, optimizing }: { value: Workspace; on
     ['optimize', tr('軌道最適化', 'Optimization'), Target],
   ] as const
   return (
-    <div role="tablist" aria-label={tr('機能', 'Workspace')} className="flex shrink-0 rounded-[8px] bg-surface-2 p-0.5">
+    <div role="tablist" aria-label={tr('機能', 'Workspace')} className="flex shrink-0 rounded-[10px] border border-line bg-surface-2 p-0.5">
       {items.map(([id, label, Icon]) => (
         <button
           key={id}
@@ -158,8 +164,8 @@ function WorkspaceSwitch({ value, onChange, optimizing }: { value: Workspace; on
           title={id === 'optimize' && optimizing ? tr('軌道最適化（実行中）', 'Optimization (running)') : label}
           onClick={() => onChange(id)}
           className={cn(
-            'flex h-7 items-center gap-1.5 rounded-[6px] px-2 text-[12px] transition-colors',
-            value === id ? 'bg-surface font-medium text-ink shadow-[0_1px_2px_rgba(0,0,0,0.12)]' : 'text-ink-3 hover:text-ink',
+            'flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 text-[13px] transition-colors',
+            value === id ? 'bg-signal font-medium text-signal-ink shadow-[0_1px_2px_rgba(14,35,64,.12)]' : 'text-ink-2 hover:text-ink',
           )}
         >
           <Icon className="h-3.5 w-3.5" />

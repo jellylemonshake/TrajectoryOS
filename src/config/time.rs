@@ -3,6 +3,123 @@
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::fmt;
 
+/// A two-part Julian Date. Keeping the large day number separate from its
+/// fractional part avoids losing sub-microsecond resolution in long spans.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct JulianDate {
+    pub day: f64,
+    pub fraction: f64,
+}
+
+impl JulianDate {
+    pub const UNIX_EPOCH: Self = Self {
+        day: 2_440_587.0,
+        fraction: 0.5,
+    };
+
+    pub fn from_unix_seconds(seconds: f64) -> Self {
+        let whole_days = (seconds / 86_400.0).floor();
+        Self {
+            day: Self::UNIX_EPOCH.day + whole_days,
+            fraction: Self::UNIX_EPOCH.fraction + seconds / 86_400.0 - whole_days,
+        }
+        .normalized()
+    }
+
+    pub fn normalized(mut self) -> Self {
+        let carry = self.fraction.floor();
+        self.day += carry;
+        self.fraction -= carry;
+        self
+    }
+
+    pub fn add_seconds(self, seconds: f64) -> Self {
+        Self {
+            day: self.day,
+            fraction: self.fraction + seconds / 86_400.0,
+        }
+        .normalized()
+    }
+}
+
+/// An entry in an externally supplied IERS/NTP `leap-seconds.list` file.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LeapSecond {
+    /// UTC seconds from the NTP epoch (1900-01-01T00:00:00Z).
+    pub ntp_seconds: i64,
+    /// TAI minus UTC seconds in effect at this entry.
+    pub tai_minus_utc_s: i64,
+}
+
+/// Leap-second data supplied by the user from an official IERS/NIST file.
+/// The parser deliberately does not embed a stale table in the binary.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct LeapSeconds {
+    entries: Vec<LeapSecond>,
+}
+
+impl LeapSeconds {
+    /// Parse NTP/IERS `leap-seconds.list`: whitespace-separated NTP timestamp
+    /// and TAI-UTC offset, with blank/comment lines ignored.
+    pub fn parse_ntp_list(text: &str) -> Result<Self, String> {
+        let mut entries = Vec::new();
+        for (line_no, line) in text.lines().enumerate() {
+            let line = line.trim();
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+            let mut fields = line.split_whitespace();
+            let ntp_seconds = fields
+                .next()
+                .ok_or_else(|| format!("line {}: missing NTP timestamp", line_no + 1))?
+                .parse()
+                .map_err(|_| format!("line {}: invalid NTP timestamp", line_no + 1))?;
+            let tai_minus_utc_s = fields
+                .next()
+                .ok_or_else(|| format!("line {}: missing TAI-UTC offset", line_no + 1))?
+                .parse()
+                .map_err(|_| format!("line {}: invalid TAI-UTC offset", line_no + 1))?;
+            if fields.next().is_some() {
+                return Err(format!("line {}: expected exactly two fields", line_no + 1));
+            }
+            if entries
+                .last()
+                .is_some_and(|e: &LeapSecond| e.ntp_seconds >= ntp_seconds)
+            {
+                return Err(format!("line {}: timestamps must ascend", line_no + 1));
+            }
+            entries.push(LeapSecond {
+                ntp_seconds,
+                tai_minus_utc_s,
+            });
+        }
+        if entries.is_empty() {
+            return Err("leap-second file has no data entries".into());
+        }
+        Ok(Self { entries })
+    }
+
+    pub fn tai_minus_utc(&self, utc: UtcTime) -> Option<i64> {
+        // NTP epoch precedes Unix epoch by 2,208,988,800 non-leap seconds.
+        let ntp = utc.unix_seconds().floor() as i64 + 2_208_988_800;
+        self.entries
+            .partition_point(|entry| entry.ntp_seconds <= ntp)
+            .checked_sub(1)
+            .map(|i| self.entries[i].tai_minus_utc_s)
+    }
+
+    pub fn tai_julian_date(&self, utc: UtcTime) -> Option<JulianDate> {
+        Some(
+            utc.julian_date_two_part()
+                .add_seconds(self.tai_minus_utc(utc)? as f64),
+        )
+    }
+
+    pub fn tt_julian_date(&self, utc: UtcTime) -> Option<JulianDate> {
+        Some(self.tai_julian_date(utc)?.add_seconds(32.184))
+    }
+}
+
 /// A UTC instant, written as `YYYY-MM-DDTHH:MM:SSZ`. On input a fraction of
 /// a second and an offset (`+09:00`) are accepted; the offset is converted
 /// to UTC.
@@ -93,6 +210,10 @@ impl UtcTime {
     /// Julian date
     pub fn julian_date(&self) -> f64 {
         self.unix_seconds() / 86_400.0 + 2_440_587.5
+    }
+
+    pub fn julian_date_two_part(&self) -> JulianDate {
+        JulianDate::from_unix_seconds(self.unix_seconds())
     }
 
     /// Parse `YYYY-MM-DD[T ]HH:MM[:SS[.sss]][Z|±HH:MM]` (no offset: UTC)
@@ -245,5 +366,31 @@ mod tests {
     fn julian_date_of_j2000() {
         let t = UtcTime::parse("2000-01-01T12:00:00Z").unwrap();
         assert_eq!(t.julian_date(), 2_451_545.0);
+        assert_eq!(
+            t.julian_date_two_part().normalized(),
+            JulianDate {
+                day: 2_451_545.0,
+                fraction: 0.0
+            }
+        );
+    }
+
+    #[test]
+    fn leap_second_table_is_external_and_ordered() {
+        let table = LeapSeconds::parse_ntp_list("# fixture\n10 1\n20 2\n").unwrap();
+        let epoch = UtcTime::parse("1970-01-01T00:00:00Z").unwrap();
+        assert_eq!(table.tai_minus_utc(epoch), Some(2));
+        assert!(LeapSeconds::parse_ntp_list("20 2\n10 1\n").is_err());
+        assert!(LeapSeconds::parse_ntp_list("# no entries\n").is_err());
+    }
+
+    #[test]
+    fn two_part_julian_addition_preserves_small_offset() {
+        let jd = JulianDate {
+            day: 2_451_545.0,
+            fraction: 0.0,
+        };
+        let shifted = jd.add_seconds(32.184);
+        assert!((shifted.fraction - 32.184 / 86_400.0).abs() < 1e-18);
     }
 }

@@ -1,0 +1,312 @@
+{
+  "name": "H-IIA 202 (F50 / IBUKI GW)",
+  "flight_time_s": 2400.0,
+  "impact": null,
+  "maxima": {
+    "altitude_m": {
+      "value": 681750.3981628213,
+      "time_s": 2400.0
+    },
+    "speed_earth_mps": {
+      "value": 7616.532791552201,
+      "time_s": 958.0
+    },
+    "speed_inertial_mps": {
+      "value": 7528.193556934385,
+      "time_s": 902.0
+    },
+    "mach": {
+      "value": 12.015149562751274,
+      "time_s": 958.0
+    },
+    "dynamic_pressure_pa": {
+      "value": 34760.281165816734,
+      "time_s": 66.20768631917906
+    },
+    "acceleration_g": {
+      "value": 3.3578921309018983,
+      "time_s": 108.0
+    }
+  },
+  "final_state": {
+    "time_s": 2400.0,
+    "mass_kg": 7483.278456819653,
+    "altitude_m": 681750.3981628213,
+    "latitude_deg": -81.1867646063152,
+    "longitude_deg": 59.07311967688417,
+    "speed_earth_mps": 7589.4495486205315,
+    "speed_inertial_mps": 7517.842835015854,
+    "position_eci_m": [387010.6305999892, 1013507.1360177506, -6954902.373045902],
+    "velocity_eci_mps": [5218.631904449703, -5388.6209514761895, -496.59458230101774],
+    "orbit": {
+      "semi_major_axis_m": 7025436.480792031,
+      "eccentricity": 0.0019451663276242829,
+      "inclination_deg": 98.01070425408743,
+      "raan_deg": 118.83509239423003,
+      "argument_of_perigee_deg": 92.88503948176084,
+      "true_anomaly_deg": 173.30314833885708,
+      "perigee_altitude_m": 633633.8383127348,
+      "apogee_altitude_m": 660965.123271334,
+      "period_s": 5860.314827708767,
+      "specific_energy_j_kg": -28368375.608390864
+    }
+  },
+  "events": [
+    {
+      "kind": "ignition",
+      "stage": 1,
+      "time_s": 0.0,
+      "altitude_m": 20.0,
+      "latitude_deg": 30.4022,
+      "longitude_deg": 130.975,
+      "downrange_m": 0.0,
+      "speed_earth_mps": 0.0,
+      "speed_inertial_mps": 401.49263049918557,
+      "mach": 0.0,
+      "dynamic_pressure_pa": 0.0,
+      "mass_kg": 290600.0
+    },
+    {
+      "kind": "liftoff",
+      "stage": 1,
+      "time_s": 0.0,
+      "altitude_m": 20.0,
+      "latitude_deg": 30.4022,
+      "longitude_deg": 130.975,
+      "downrange_m": 0.0,
+      "speed_earth_mps": 0.0,
+      "speed_inertial_mps": 401.49263049918557,
+      "mach": 0.0,
+      "dynamic_pressure_pa": 0.0,
+      "mass_kg": 290600.0
+    },
+    {
+      "kind": "mach1",
+      "stage": 1,
+      "time_s": 54.352254152153655,
+      "altitude_m": 6862.704430140555,
+      "latitude_deg": 30.397967577751093,
+      "longitude_deg": 130.98562696771734,
+      "downrange_m": 1116.5971719384172,
+      "speed_earth_mps": 312.79686650047427,
+      "speed_inertial_mps": 569.8898529282309,
+      "mach": 0.999740374858123,
+      "dynamic_pressure_pa": 29317.668833878783,
+      "mass_kg": 211604.4764397951
+    },
+    {
+      "kind": "max_q",
+      "stage": 1,
+      "time_s": 66.20768631917906,
+      "altitude_m": 11019.06786779128,
+      "latitude_deg": 30.3923943654386,
+      "longitude_deg": 130.99966306227424,
+      "downrange_m": 2596.485723068426,
+      "speed_earth_mps": 437.07449608881575,
+      "speed_inertial_mps": 688.7731928377871,
+      "mach": 1.4812595192101026,
+      "dynamic_pressure_pa": 34760.281165816734,
+      "mass_kg": 194373.800625597
+    },
+    {
+      "kind": "burnout",
+      "stage": 1,
+      "time_s": 124.0,
+      "altitude_m": 52827.67008294631,
+      "latitude_deg": 30.28252536566476,
+      "longitude_deg": 131.27543330994948,
+      "downrange_m": 31751.75345551106,
+      "speed_earth_mps": 1205.7212345094438,
+      "speed_inertial_mps": 1488.5160473850153,
+      "mach": 3.6825477235976276,
+      "dynamic_pressure_pa": 532.348084707168,
+      "mass_kg": 105600.0,
+      "orbit": {
+        "semi_major_axis_m": 3271199.771684885,
+        "eccentricity": 0.9772630287195581,
+        "inclination_deg": 33.95668122407226,
+        "raan_deg": 176.55335982729758,
+        "argument_of_perigee_deg": 297.0688785376065,
+        "true_anomaly_deg": 178.9952756361042,
+        "perigee_altitude_m": -6303759.824738612,
+        "apogee_altitude_m": 89885.36810837034,
+        "period_s": 1861.965292429201,
+        "specific_energy_j_kg": -60925725.97525805
+      }
+    },
+    {
+      "kind": "separation",
+      "stage": 1,
+      "time_s": 124.0,
+      "altitude_m": 52827.67008294631,
+      "latitude_deg": 30.28252536566476,
+      "longitude_deg": 131.27543330994948,
+      "downrange_m": 31751.75345551106,
+      "speed_earth_mps": 1205.7212345094438,
+      "speed_inertial_mps": 1488.5160473850153,
+      "mach": 3.6825477235976276,
+      "dynamic_pressure_pa": 532.348084707168,
+      "mass_kg": 105600.0,
+      "orbit": {
+        "semi_major_axis_m": 3271199.771684885,
+        "eccentricity": 0.9772630287195581,
+        "inclination_deg": 33.95668122407226,
+        "raan_deg": 176.55335982729758,
+        "argument_of_perigee_deg": 297.0688785376065,
+        "true_anomaly_deg": 178.9952756361042,
+        "perigee_altitude_m": -6303759.824738612,
+        "apogee_altitude_m": 89885.36810837034,
+        "period_s": 1861.965292429201,
+        "specific_energy_j_kg": -60925725.97525805
+      }
+    },
+    {
+      "kind": "ignition",
+      "stage": 2,
+      "time_s": 124.0,
+      "altitude_m": 52827.67008294631,
+      "latitude_deg": 30.28252536566476,
+      "longitude_deg": 131.27543330994948,
+      "downrange_m": 31751.75345551106,
+      "speed_earth_mps": 1205.7212345094438,
+      "speed_inertial_mps": 1488.5160473850153,
+      "mach": 3.6825477235976276,
+      "dynamic_pressure_pa": 532.348084707168,
+      "mass_kg": 105600.0
+    },
+    {
+      "kind": "burnout",
+      "stage": 2,
+      "time_s": 399.9998720720249,
+      "altitude_m": 269553.94389844313,
+      "latitude_deg": 26.195943416127907,
+      "longitude_deg": 133.14828020813977,
+      "downrange_m": 512304.2141873727,
+      "speed_earth_mps": 3792.2260303359126,
+      "speed_inertial_mps": 3807.4582644562265,
+      "mach": 6.121699158159666,
+      "dynamic_pressure_pa": 0.0002781173971983312,
+      "mass_kg": 36600.0,
+      "orbit": {
+        "semi_major_axis_m": 3778222.386651977,
+        "eccentricity": 0.7952376366969517,
+        "inclination_deg": 84.89740737023511,
+        "raan_deg": 122.60815352460935,
+        "argument_of_perigee_deg": 339.79400692349606,
+        "true_anomaly_deg": 174.0445190786628,
+        "perigee_altitude_m": -5604499.2550246585,
+        "apogee_altitude_m": 404670.0283286059,
+        "period_s": 2311.2251565543907,
+        "specific_energy_j_kg": -52749732.679607384
+      }
+    },
+    {
+      "kind": "separation",
+      "stage": 2,
+      "time_s": 408.0,
+      "altitude_m": 280436.54729553405,
+      "latitude_deg": 25.951985299954394,
+      "longitude_deg": 133.141680403946,
+      "downrange_m": 536827.7688899499,
+      "speed_earth_mps": 3766.341891063894,
+      "speed_inertial_mps": 3781.491976858508,
+      "mach": 6.056026486379589,
+      "dynamic_pressure_pa": 0.0002134193678834792,
+      "mass_kg": 22600.0,
+      "orbit": {
+        "semi_major_axis_m": 3778239.259550578,
+        "eccentricity": 0.7952276498642853,
+        "inclination_deg": 84.89752932270167,
+        "raan_deg": 122.60809370269315,
+        "argument_of_perigee_deg": 339.79402880795186,
+        "true_anomaly_deg": 174.28845342377465,
+        "perigee_altitude_m": -5604458.0674468065,
+        "apogee_altitude_m": 404662.5865479568,
+        "period_s": 2311.24063887938,
+        "specific_energy_j_kg": -52749497.10932462
+      }
+    },
+    {
+      "kind": "ignition",
+      "stage": 3,
+      "time_s": 417.0,
+      "altitude_m": 292134.85341820214,
+      "latitude_deg": 25.67846381722217,
+      "longitude_deg": 133.13402238536858,
+      "downrange_m": 564584.4458554548,
+      "speed_earth_mps": 3738.415258313593,
+      "speed_inertial_mps": 3753.4712258984787,
+      "mach": 5.985942763270373,
+      "dynamic_pressure_pa": 0.00016052792139916193,
+      "mass_kg": 22600.0
+    },
+    {
+      "kind": "apogee",
+      "stage": 3,
+      "time_s": 901.433176567504,
+      "altitude_m": 660467.1406068243,
+      "latitude_deg": 5.566287003987422,
+      "longitude_deg": 130.54654158245464,
+      "downrange_m": 2750155.039448249,
+      "speed_earth_mps": 7610.78922129893,
+      "speed_inertial_mps": 7522.635479985879,
+      "mach": 12.006088665842206,
+      "dynamic_pressure_pa": 1.4919708558178665e-6,
+      "mass_kg": 7493.781718239006
+    },
+    {
+      "kind": "burnout",
+      "stage": 3,
+      "time_s": 901.77,
+      "altitude_m": 660466.7875068123,
+      "latitude_deg": 5.54573315061601,
+      "longitude_deg": 130.54223788038604,
+      "downrange_m": 2752436.5934218024,
+      "speed_earth_mps": 7616.443924316022,
+      "speed_inertial_mps": 7528.1936444956655,
+      "mach": 12.015009013417592,
+      "dynamic_pressure_pa": 1.4941956115283962e-6,
+      "mass_kg": 7483.278456819653,
+      "orbit": {
+        "semi_major_axis_m": 7043566.205252927,
+        "eccentricity": 0.0007914034600750489,
+        "inclination_deg": 98.00030774317679,
+        "raan_deg": 118.81976421249362,
+        "argument_of_perigee_deg": 152.20324995970526,
+        "true_anomaly_deg": 22.230103765189615,
+        "perigee_altitude_m": 659854.9025868205,
+        "apogee_altitude_m": 671003.5079190303,
+        "period_s": 5883.014002631536,
+        "specific_energy_j_kg": -28295357.080816045
+      }
+    }
+  ],
+  "bodies": [
+    {
+      "id": "stage1",
+      "kind": "stage",
+      "stage": 1,
+      "release_time_s": 124.0,
+      "mass_kg": 24001.814604719126,
+      "impact": {
+        "time_s": 369.2464796805962,
+        "latitude_deg": 29.53895024606548,
+        "longitude_deg": 133.04062906385934,
+        "speed_mps": 529.904636926785
+      }
+    },
+    {
+      "id": "stage2",
+      "kind": "stage",
+      "stage": 2,
+      "release_time_s": 408.0,
+      "mass_kg": 14000.0,
+      "impact": {
+        "time_s": 955.0681695938086,
+        "latitude_deg": 9.86611191509455,
+        "longitude_deg": 132.51032358012765,
+        "speed_mps": 321.73659641675374
+      }
+    }
+  ]
+}

@@ -10,8 +10,8 @@
 
 use super::table::{Table, TableSource, parse_csv, parse_surface};
 use super::{
-    Aero, Atmosphere, Attitude, Config, Curve, Engine, FreeFlight, Integrator, Jettison, Launch,
-    Simulation, Stage, Surface, ThrustTrim, UtcTime, Wind,
+    Aero, Atmosphere, Attitude, Config, Curve, Dynamics, Engine, FreeFlight, Integrator, Jettison,
+    Launch, Simulation, Stage, Surface, ThrustTrim, UtcTime, Wind,
 };
 use crate::physics::atmosphere::AtmosphereKind;
 use serde::Deserialize;
@@ -180,6 +180,7 @@ impl Converter<'_> {
                 output_step_s: calc.time_step,
                 integrator,
             },
+            dynamics: Dynamics::default(),
             launch: Launch {
                 latitude_deg: launch.position_llh[0],
                 longitude_deg: launch.position_llh[1],
@@ -385,6 +386,7 @@ impl Converter<'_> {
                 cn_alpha_per_rad,
                 cn_table,
                 ballistic_coefficient_kg_m2: a.ballistic_coefficient,
+                moments: None,
             },
             free_flight: match s.free_flight_mode {
                 0 => FreeFlight::AeroStable,
@@ -394,6 +396,8 @@ impl Converter<'_> {
             separation_time_s: (!last).then_some(s.transition.separation_time),
             jettisons,
             thrust_trim,
+            mass_properties: None,
+            control: None,
         }
     }
 }

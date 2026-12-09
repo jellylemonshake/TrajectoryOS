@@ -109,7 +109,7 @@ export function ConstraintReport({
               type="checkbox"
               checked={onlyFailed}
               onChange={(e) => setOnlyFailed(e.target.checked)}
-              className="accent-[var(--signal)]"
+              className="h-[18px] w-[18px] shrink-0 cursor-pointer accent-[var(--signal)]"
             />
             {tr('満たしていない条件だけ表示', 'Show unmet checks only')}
           </label>

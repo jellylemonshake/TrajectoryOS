@@ -1,4 +1,4 @@
-# OpenTsiolkovsky Web フロントエンド
+# TrajectoryOS Web フロントエンド
 
 Rust ソルバーを WebAssembly にしてブラウザだけで動く、ロケット軌道シミュレーターの画面です。
 入力を変えるとその場で再計算し、3D 地図・グラフ・テレメトリを同じ時間軸で再生します。

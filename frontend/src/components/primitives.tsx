@@ -15,7 +15,7 @@ export function IconButton({ label, className, ...props }: React.ButtonHTMLAttri
       aria-label={label}
       title={label}
       className={cn(
-        'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] transition-colors',
+        'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] transition-colors',
         'text-ink-2 hover:bg-surface-2 hover:text-ink disabled:pointer-events-none disabled:opacity-35',
         className,
       )}
@@ -45,7 +45,7 @@ export function Segmented<T extends string | number>({
     <div
       role="radiogroup"
       className={cn(
-        'inline-flex rounded-[7px] p-0.5',
+        'inline-flex rounded-[10px] p-0.5',
         tone === 'light' ? 'bg-surface-2 ring-1 ring-line' : 'bg-surface ring-1 ring-line-strong shadow-[0_1px_2px_rgba(0,0,0,0.06)]',
         className,
       )}
@@ -61,12 +61,12 @@ export function Segmented<T extends string | number>({
             title={o.title}
             onClick={() => onChange(o.value)}
             className={cn(
-              'rounded-[5px] font-medium transition-colors',
-              size === 'sm' ? 'h-6 px-2 text-[11px]' : 'h-7 px-2.5 text-[12px]',
+              'rounded-[8px] font-medium transition-colors',
+              size === 'sm' ? 'h-8 px-2 text-[12px]' : 'h-9 px-3 text-[13px]',
               active
                 ? tone === 'light'
                   ? 'bg-surface text-ink shadow-[0_0_0_1px_var(--line-strong)]'
-                  : 'bg-ink text-surface'
+                  : 'bg-signal text-signal-ink'
                 : 'text-ink-3 hover:text-ink',
             )}
           >
@@ -168,7 +168,7 @@ function FieldRow({
 }
 
 const inputBase =
-  'h-8 w-full rounded-[6px] border border-line bg-surface-2 text-ink outline-none transition-colors hover:border-line-strong focus:border-signal focus:bg-surface pointer-coarse:h-10 pointer-coarse:text-[16px]'
+  'h-9 w-full rounded-[8px] border border-line-strong bg-surface text-ink outline-none transition-colors hover:border-line-strong focus:border-signal focus:bg-surface pointer-coarse:h-10 pointer-coarse:text-[16px]'
 
 /** Shared input chrome and unit placement for both solver workspaces. */
 export function NumericControl({
@@ -409,7 +409,7 @@ export function TextInputField({
 
 export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: ReactNode }) {
   return (
-    <label className="flex min-h-8 cursor-pointer items-center justify-between gap-3 py-[3px] text-ink-2">
+    <label className="flex min-h-9 cursor-pointer items-center justify-between gap-3 py-[3px] text-ink-2">
       <span>{label}</span>
       <button
         type="button"
@@ -417,14 +417,9 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
         aria-checked={checked}
         aria-label={typeof label === 'string' ? label : undefined}
         onClick={() => onChange(!checked)}
-        className={cn('relative h-[18px] w-[30px] shrink-0 rounded-full transition-colors', checked ? 'bg-signal' : 'bg-line-strong')}
+        className={cn('toggle-track relative cursor-pointer border-0', checked ? 'bg-signal' : 'bg-[var(--toggle-off)]')}
       >
-        <span
-          className={cn(
-            'absolute left-0 top-[2px] h-[14px] w-[14px] rounded-full bg-white shadow-[0_1px_1px_rgba(0,0,0,0.15)] transition-transform',
-            checked ? 'translate-x-[14px]' : 'translate-x-[2px]',
-          )}
-        />
+        <span className={cn('toggle-knob', checked ? 'translate-x-[18px]' : 'translate-x-0')} />
       </button>
     </label>
   )

@@ -143,8 +143,8 @@ const JAXA_SS520_5 = src(
   'https://www.isas.jaxa.jp/topics/files/20180202_ss-520-5.pdf',
 )
 const OT_SS520_4 = src(
-  'OpenTsiolkovsky 同梱 SS-520-4 設定例（推力履歴・比推力）',
-  'OpenTsiolkovsky bundled SS-520-4 example (thrust curve, Isp)',
+  'TrajectoryOS 同梱 SS-520-4 設定例（推力履歴・比推力）',
+  'TrajectoryOS bundled SS-520-4 example (thrust curve, Isp)',
   'https://github.com/istellartech/OpenTsiolkovsky/tree/master/examples/SS-520-4',
 )
 const IST_MOMO_F3 = src(
@@ -572,8 +572,8 @@ export const PRESET_OPTIONS: PresetOption[] = [
     get modelNotes() {
       return [
         tr(
-          '推力履歴の形と2・3段の質量・比推力は OpenTsiolkovsky 同梱の SS-520-4 設定例の値です。',
-          "Thrust curve shapes and the stage 2 and 3 masses and Isp are taken from OpenTsiolkovsky's bundled SS-520-4 example.",
+          '推力履歴の形と2・3段の質量・比推力は TrajectoryOS 同梱の SS-520-4 設定例の値です。',
+          "Thrust curve shapes and the stage 2 and 3 masses and Isp are taken from TrajectoryOS's bundled SS-520-4 example.",
         ),
         tr(
           '1段は比推力を S-520 と同じ 265 s と仮定し、燃焼終了時（31.7 s）の高度 26 km・速度 2.0 km/s に合うよう総力積を調整しています。1段の質量は全備 2.6 t に合うよう設定しています。',

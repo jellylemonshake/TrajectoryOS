@@ -1,75 +1,75 @@
 @import 'tailwindcss';
 
-/*
-  Light, paper-and-map palette. Colour is reserved for data: the vehicle and
-  its stages. Chrome stays in warm neutrals.
-*/
+/* Formal, high-clarity blue interface palette. */
 :root {
   color-scheme: light;
-  --bg: #f2f1ed;
+  --bg: #f3f6fb;
   --surface: #ffffff;
-  --surface-2: #f7f6f3;
-  --line: #e3e1db;
-  --line-strong: #cfccc4;
-  --ink: #1d1c1a;
-  --ink-2: #57544e;
-  --ink-3: #8e8a82;
-  --signal: #e2491b;
+  --surface-2: #eef3fa;
+  --line: #d9e2ef;
+  --line-strong: #b4c3d9;
+  --toggle-off: #7088a8;
+  --ink: #0e2340;
+  --ink-2: #35496a;
+  --ink-3: #5a6e8c;
+  --signal: #1d5fc1;
   --signal-ink: #ffffff;
-  --danger: #c62828;
-  --ok: #2e7d4f;
-  --map: #e9ebe8;
-  --stage-1: #e2491b;
-  --stage-2: #2f5fd0;
-  --stage-3: #12866a;
-  --stage-4: #8a4fcf;
-  --stage-5: #b7791f;
+  --danger: #b3261e;
+  --ok: #17794a;
+  --map: #e6edf7;
+  --stage-1: #1d5fc1;
+  --stage-2: #0b8a9a;
+  --stage-3: #6b46c1;
+  --stage-4: #c26a12;
+  --stage-5: #51627a;
 }
 
 /* Dark: follows the OS unless the user forced light; or forced dark. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --bg: #161614;
-    --surface: #1f1e1c;
-    --surface-2: #2a2926;
-    --line: #34322e;
-    --line-strong: #4a4741;
-    --ink: #ecebe7;
-    --ink-2: #b9b5ac;
-    --ink-3: #8a867e;
-    --signal: #ff6a3d;
-    --signal-ink: #ffffff;
-    --danger: #ff6b66;
-    --ok: #4cc38a;
-    --map: #222321;
-    --stage-1: #ff6a3d;
-    --stage-2: #7096ff;
-    --stage-3: #3cc49e;
-    --stage-4: #b48cf0;
-    --stage-5: #e0a64a;
+    --bg: #0a1628;
+    --surface: #0f2038;
+    --surface-2: #152a47;
+    --line: #22395a;
+    --line-strong: #34527d;
+    --toggle-off: #6c86ad;
+    --ink: #e8eef8;
+    --ink-2: #b3c2d9;
+    --ink-3: #8397b4;
+    --signal: #5b9bff;
+    --signal-ink: #0a1628;
+    --danger: #ff8a80;
+    --ok: #5fd39b;
+    --map: #0f2038;
+    --stage-1: #5b9bff;
+    --stage-2: #3cc8d6;
+    --stage-3: #a68bff;
+    --stage-4: #f0a04b;
+    --stage-5: #9aa9bf;
   }
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #161614;
-  --surface: #1f1e1c;
-  --surface-2: #2a2926;
-  --line: #34322e;
-  --line-strong: #4a4741;
-  --ink: #ecebe7;
-  --ink-2: #b9b5ac;
-  --ink-3: #8a867e;
-  --signal: #ff6a3d;
-  --signal-ink: #ffffff;
-  --danger: #ff6b66;
-  --ok: #4cc38a;
-  --map: #222321;
-  --stage-1: #ff6a3d;
-  --stage-2: #7096ff;
-  --stage-3: #3cc49e;
-  --stage-4: #b48cf0;
-  --stage-5: #e0a64a;
+  --bg: #0a1628;
+  --surface: #0f2038;
+  --surface-2: #152a47;
+  --line: #22395a;
+  --line-strong: #34527d;
+  --toggle-off: #6c86ad;
+  --ink: #e8eef8;
+  --ink-2: #b3c2d9;
+  --ink-3: #8397b4;
+  --signal: #5b9bff;
+  --signal-ink: #0a1628;
+  --danger: #ff8a80;
+  --ok: #5fd39b;
+  --map: #0f2038;
+  --stage-1: #5b9bff;
+  --stage-2: #3cc8d6;
+  --stage-3: #a68bff;
+  --stage-4: #f0a04b;
+  --stage-5: #9aa9bf;
 }
 
 @theme {
@@ -87,7 +87,7 @@
   --color-ok: var(--ok);
   --color-map: var(--map);
 
-  --font-sans: 'IBM Plex Sans JP', 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif;
+  --font-sans: 'Inter', 'IBM Plex Sans JP', 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 }
 
@@ -109,8 +109,8 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: 14px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
 }
@@ -132,8 +132,58 @@ input[type='number'] {
 }
 
 :focus-visible {
-  outline: 2px solid var(--signal);
-  outline-offset: 1px;
+  outline: 3px solid color-mix(in srgb, var(--signal) 25%, transparent);
+  outline-offset: 2px;
+}
+
+/* Shared presentation rules make every existing panel, editor and dialog read
+   as one calm system without changing the component behaviour. */
+button,
+input,
+select,
+textarea {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    color 150ms ease;
+}
+input,
+select,
+textarea {
+  border-color: var(--line-strong) !important;
+  border-radius: 8px !important;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--signal) !important;
+  box-shadow: 0 0 0 3px rgb(29 95 193 / 0.25);
+  outline: none;
+}
+button.bg-ink,
+button.bg-signal {
+  background-color: var(--signal) !important;
+  color: var(--signal-ink) !important;
+}
+button.bg-ink:hover,
+button.bg-signal:hover {
+  background-color: #174e9d !important;
+}
+table thead,
+table tr:first-child > th {
+  background: var(--surface-2);
+}
+tbody tr {
+  transition: background-color 150ms ease;
+}
+tbody tr:hover {
+  background: #eaf1fb;
+}
+:is(section, figure, details).border,
+[role='dialog'] {
+  border-radius: 12px !important;
+  box-shadow: 0 1px 2px rgb(14 35 64 / 0.06);
 }
 
 /* Thin, quiet scrollbars for the panels. */
@@ -172,6 +222,49 @@ input[type='number'] {
 }
 .ot-progress {
   animation: ot-indeterminate 1.1s ease-in-out infinite;
+}
+
+/* Switches have fixed physical dimensions: generic button rules must not turn
+   their pill track into a square target. */
+.toggle-track {
+  display: inline-flex;
+  flex: none;
+  box-sizing: border-box;
+  width: 40px;
+  min-width: 40px;
+  max-width: 40px;
+  height: 22px;
+  min-height: 22px;
+  max-height: 22px;
+  padding: 0;
+  aspect-ratio: auto;
+  border-radius: 9999px;
+  transition: background-color 150ms ease;
+}
+.toggle-track:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+.toggle-track:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.toggle-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.15);
+  transition: transform 150ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .toggle-track,
+  .toggle-knob {
+    transition: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .ot-progress {

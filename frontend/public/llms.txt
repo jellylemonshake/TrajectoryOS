@@ -1,6 +1,6 @@
-# OpenTsiolkovsky
+# TrajectoryOS
 
-> Open-source rocket flight simulator (3DoF, multi-stage, launch to impact) by Interstellar Technologies. This web app runs the Rust simulation core compiled to WebAssembly entirely in the browser: 3D globe, charts, flight events, impact points of spent stages and jettisoned bodies, and Monte Carlo impact dispersion.
+> TrajectoryOS is an open-source rocket flight simulator (3DoF, multi-stage, launch to impact) by Interstellar Technologies. This web app runs the Rust simulation core compiled to WebAssembly entirely in the browser: 3D globe, charts, flight events, impact points of spent stages and jettisoned bodies, and Monte Carlo impact dispersion.
 
 ## Opening a configuration by URL
 

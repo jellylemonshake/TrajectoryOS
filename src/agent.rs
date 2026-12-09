@@ -245,7 +245,8 @@ pub fn run(input: &ConfigInput, options: &RunOptions) -> Result<Value, AgentErro
         "warnings": warnings,
     });
     if let Some(dir) = &options.output_dir {
-        let files = write_flight(dir, &flight, &summary).map_err(|e| io_error(dir, e))?;
+        let files =
+            write_flight(dir, &flight, &summary, &loaded.config).map_err(|e| io_error(dir, e))?;
         result["files"] = json!(files);
     }
     if options.trajectory_points > 0 {
@@ -550,6 +551,13 @@ mod tests {
         .unwrap();
         assert!(dir.path().join("trajectory.csv").exists());
         assert!(dir.path().join("summary.json").exists());
+        let provenance: Value = serde_json::from_str(
+            &std::fs::read_to_string(dir.path().join("provenance.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(provenance["format_version"], 1);
+        assert_eq!(provenance["dynamics_mode"], "3dof");
+        assert_eq!(provenance["config_sha256"].as_str().unwrap().len(), 64);
         assert!(dir.path().join("bodies/stage1.csv").exists());
         assert_eq!(result["files"]["bodies"].as_array().unwrap().len(), 2);
     }

@@ -59,7 +59,7 @@ export const useTheme = (): Theme => useSyncExternalStore(subscribe, () => resol
 export const cssVar = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 
 // Keep the browser chrome colour in step with the theme from the start.
-document.querySelector('meta[name="theme-color"]')?.setAttribute('content', cssVar('--bg') || '#f2f1ed')
+document.querySelector('meta[name="theme-color"]')?.setAttribute('content', cssVar('--bg') || '#F3F6FB')
 
 const stageSlot = (stage: number) => ((Math.max(stage, 1) - 1) % 5) + 1
 
@@ -67,4 +67,4 @@ const stageSlot = (stage: number) => ((Math.max(stage, 1) - 1) % 5) + 1
 export const stageColorVar = (stage: number) => `var(--stage-${stageSlot(stage)})`
 
 /** Resolved stage colour for canvas/WebGL drawing. */
-export const readStageColor = (stage: number) => cssVar(`--stage-${stageSlot(stage)}`) || '#e2491b'
+export const readStageColor = (stage: number) => cssVar(`--stage-${stageSlot(stage)}`) || '#1D5FC1'

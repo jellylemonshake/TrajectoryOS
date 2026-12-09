@@ -812,7 +812,7 @@ function SolverFields({ input }: { input: OptimizationInput }) {
           checked={input.solver?.derivative_test ?? false}
           disabled={ctx.disabled}
           onChange={(event) => ctx.edit('solver.derivative_test', event.target.checked)}
-          className="accent-[var(--signal)]"
+          className="h-[18px] w-[18px] shrink-0 cursor-pointer accent-[var(--signal)]"
         />
         {tr('求解前に一次微分を検査する（開発用）', 'Check first derivatives before solving (development)')}
       </label>

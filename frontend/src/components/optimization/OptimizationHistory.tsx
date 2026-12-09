@@ -66,7 +66,12 @@ export function OptimizationHistory({
           <input className={`${optInput} mt-1`} value={search} onChange={(e) => setSearch(e.target.value)} />
         </label>
         <label className="flex min-h-9 items-center gap-2 self-end text-[12px] text-ink-2">
-          <input type="checkbox" checked={archived} onChange={(e) => setArchived(e.target.checked)} className="accent-[var(--signal)]" />
+          <input
+            type="checkbox"
+            checked={archived}
+            onChange={(e) => setArchived(e.target.checked)}
+            className="h-[18px] w-[18px] shrink-0 cursor-pointer accent-[var(--signal)]"
+          />
           {tr('アーカイブを表示', 'Show archived')}
         </label>
       </div>

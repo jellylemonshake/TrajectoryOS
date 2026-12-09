@@ -1,13 +1,14 @@
 cd frontend
 bunx vp dev
 
-# OpenTsiolkovsky [![CI](https://github.com/istellartech/OpenTsiolkovsky/workflows/ci/badge.svg)](https://github.com/istellartech/OpenTsiolkovsky/actions)
+# TrajectoryOS [![CI](https://github.com/istellartech/OpenTsiolkovsky/workflows/ci/badge.svg)](https://github.com/istellartech/OpenTsiolkovsky/actions)
 
 English | [日本語](README.ja.md)
 
-![OpenTsiolkovsky](docs/OpenTsiolkovsky_Logo_small.png)
+![TrajectoryOS](frontend/public/logo.svg)
 
-OpenTsiolkovsky is an open-source flight simulator for multi-stage rockets, from launch to impact. It runs as a command-line tool and as a web app that computes everything in the browser: **[open-tsiolkovsky.vercel.app](https://open-tsiolkovsky.vercel.app/)**.
+TrajectoryOS is an open-source flight simulator for multi-stage rockets, from launch to impact. It runs as a command-line tool and as a web app that computes everything in the browser.
+Credits: TrajectoryOS is built on the original open-source rocket simulator by Interstellar Technologies Inc.
 
 ## What it does
 

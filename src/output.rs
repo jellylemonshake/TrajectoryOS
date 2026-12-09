@@ -4,6 +4,7 @@
 //! [`Summary`]. Monte Carlo runs add `montecarlo_cases.csv` and
 //! `montecarlo_summary.json` ([`write_monte_carlo`]).
 
+use crate::config::{Config, DataSource};
 use crate::math::constants::G0;
 use crate::montecarlo::MonteCarlo;
 use crate::physics::orbit::{OrbitalElements, elements, gmst_rad};
@@ -11,7 +12,9 @@ use crate::sim::{BodyKind, EventKind, Flight, FlightEvent, ImpactPoint, Sample};
 use crate::vehicle::Vehicle;
 use nalgebra::Vector3;
 use serde::Serialize;
+use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 /// Largest value of a quantity and when it occurred
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
@@ -200,21 +203,66 @@ pub fn write_samples_csv(path: &Path, samples: &[Sample]) -> std::io::Result<()>
 pub struct FlightFiles {
     pub trajectory: PathBuf,
     pub summary: PathBuf,
+    /// Reproducibility metadata; does not alter the legacy result files.
+    pub provenance: PathBuf,
     /// One CSV per released body with a trajectory
     pub bodies: Vec<PathBuf>,
 }
 
-/// Write `trajectory.csv`, `summary.json` and `bodies/<id>.csv` into `dir`
+/// Additive reproducibility metadata for a single run. The timestamp records
+/// when files were made, while the SHA-256 identifies the exact parsed input.
+#[derive(Debug, Clone, Serialize)]
+pub struct Provenance {
+    pub format_version: u8,
+    pub tool_version: &'static str,
+    pub git_revision: Option<&'static str>,
+    pub written_unix_s: u64,
+    pub config_sha256: String,
+    pub dynamics_mode: crate::config::DynamicsMode,
+    pub integrator: crate::config::Integrator,
+    /// `null` means the stage has no 6DoF mass-properties declaration.
+    pub mass_properties_sources: Vec<Option<DataSource>>,
+}
+
+impl Provenance {
+    pub fn new(config: &Config) -> std::io::Result<Self> {
+        let bytes = serde_json::to_vec(config).map_err(std::io::Error::other)?;
+        let config_sha256 = format!("{:x}", Sha256::digest(bytes));
+        let written_unix_s = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_secs();
+        Ok(Self {
+            format_version: 1,
+            tool_version: env!("CARGO_PKG_VERSION"),
+            git_revision: option_env!("GIT_HASH"),
+            written_unix_s,
+            config_sha256,
+            dynamics_mode: config.dynamics.mode,
+            integrator: config.simulation.integrator,
+            mass_properties_sources: config
+                .stages
+                .iter()
+                .map(|s| s.mass_properties.as_ref().and_then(|m| m.source.clone()))
+                .collect(),
+        })
+    }
+}
+
+/// Write legacy result files plus additive `provenance.json` into `dir`.
 pub fn write_flight(
     dir: &Path,
     flight: &Flight,
     summary: &Summary,
+    config: &Config,
 ) -> std::io::Result<FlightFiles> {
     std::fs::create_dir_all(dir)?;
     let trajectory = dir.join("trajectory.csv");
     write_samples_csv(&trajectory, &flight.trajectory)?;
     let summary_path = dir.join("summary.json");
     std::fs::write(&summary_path, to_json_pretty(summary)?)?;
+    let provenance = dir.join("provenance.json");
+    std::fs::write(&provenance, to_json_pretty(&Provenance::new(config)?)?)?;
     let mut bodies = Vec::new();
     for body in flight.bodies.iter().filter(|b| !b.trajectory.is_empty()) {
         let body_dir = dir.join("bodies");
@@ -226,6 +274,7 @@ pub fn write_flight(
     Ok(FlightFiles {
         trajectory,
         summary: summary_path,
+        provenance,
         bodies,
     })
 }

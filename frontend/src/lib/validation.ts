@@ -263,7 +263,25 @@ export function validateConfig(config: Config): ValidationIssue[] {
   if (config.stages.length === 0)
     push('stages', tr('少なくとも1計算区間は設定してください。', 'Configure at least one calculation interval.'))
   config.stages.forEach((_, i) => validateStage(config, i, push))
+  if (config.dynamics?.mode === '6dof') {
+    if (!(config.dynamics.initial_rates_rad_s ?? [0, 0, 0]).every(isFiniteNumber))
+      push('dynamics.initial_rates_rad_s', tr('初期角速度は数値にしてください。', 'Initial angular rates must be numbers.'))
+    config.stages.forEach((stage, i) => validateSixDofStage(stage, i, push))
+  }
   return issues
+}
+
+function validateSixDofStage(stage: Config['stages'][number], i: number, push: Push) {
+  const p = (key: string) => `stages[${i}].${key}`
+  const mp = stage.mass_properties
+  if (!mp) push(p('mass_properties'), tr('6DoFには質量特性が必要です。', '6DoF requires mass properties.'))
+  else if (mp.estimate !== 'uniform_cylinder') {
+    if (!mp.source) push(p('mass_properties.source'), tr('質量特性の出所を指定してください。', 'Specify the mass-property source.'))
+    for (const key of ['cg_sta_m', 'ixx_kg_m2', 'iyy_kg_m2', 'izz_kg_m2'] as const)
+      if (mp[key] === undefined) push(p(`mass_properties.${key}`), tr('6DoFにはこの値が必要です。', 'This value is required for 6DoF.'))
+  }
+  if (!stage.aero?.moments) push(p('aero.moments'), tr('6DoFには空力モーメントが必要です。', '6DoF requires aerodynamic moments.'))
+  if (!stage.control) push(p('control'), tr('6DoFには制御設定が必要です。', '6DoF requires control settings.'))
 }
 
 function validateStage(config: Config, i: number, push: Push) {

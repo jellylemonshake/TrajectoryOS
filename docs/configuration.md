@@ -1,5 +1,20 @@
 # 設定ファイル
 
+## 6DoF extension (English)
+
+`dynamics.mode` defaults to `"3dof"`; `"6dof"` selects the rigid-body
+model in [model-spec.md](model-spec.md). A 6DoF stage requires
+`mass_properties`, `aero.moments`, and `control`. Supplied mass properties
+must identify `source: "supplied"` and give stage-local `cg_sta_m`,
+`ixx_kg_m2`, `iyy_kg_m2`, and `izz_kg_m2` curves; optional products are
+`ixy_kg_m2`, `ixz_kg_m2`, and `iyz_kg_m2`.
+
+`source` is either `"supplied"` or `"estimated"`. The explicit
+`estimate: "uniform_cylinder"` helper is demonstration-only and is always
+reported as estimated. `aero.moments` provides a `cp_sta_m` surface or direct
+pitch/yaw moment curves plus optional `cl_roll`, `clp`, `cmq`, and `cnr`.
+`control.type` is `"prescribed"`, `"pd_tvc"`, or `"none"`.
+
 CLI・Webアプリ・WASM・MCP サーバーは同じ JSON 設定を読みます。キーは snake_case で、末尾が単位です（`_s` 秒、`_m` メートル、`_kg`、`_n` ニュートン、`_deg` 度、`_mps` m/s、`_percent` % など）。サンプルは `examples/` にあります（Webアプリのサンプル機体と同じファイル。`SS-520-4/` は CSV テーブルを使う例）。
 
 - 機械可読な定義（JSON Schema）: `openTsiolkovsky-cli schema`

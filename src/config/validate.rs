@@ -5,7 +5,7 @@
 //! value it is about. Table contents (axes, files) are checked when the
 //! tables are loaded (`Vehicle::from_config`).
 
-use super::{Config, Curve, Integrator, Stage};
+use super::{Config, Control, Curve, DynamicsMode, Integrator, MassEstimate, Stage};
 use serde::Serialize;
 use std::fmt;
 
@@ -130,6 +130,10 @@ pub fn validate(config: &Config) -> Report {
             }
         }
     }
+    r.finite3(
+        "dynamics.initial_rates_rad_s",
+        &config.dynamics.initial_rates_rad_s,
+    );
 
     let launch = &config.launch;
     let lat = launch.latitude_deg;
@@ -214,8 +218,100 @@ pub fn validate(config: &Config) -> Report {
     let count = config.stages.len();
     for (i, stage) in config.stages.iter().enumerate() {
         validate_stage(&mut r, &format!("stages[{i}]"), stage, i + 1 == count);
+        if config.dynamics.mode == DynamicsMode::SixDof {
+            validate_sixdof_stage(&mut r, &format!("stages[{i}]"), stage);
+        }
     }
     r
+}
+
+fn validate_sixdof_stage(r: &mut Report, path: &str, stage: &Stage) {
+    let Some(mp) = &stage.mass_properties else {
+        r.error(
+            format!("{path}.mass_properties"),
+            "is required for 6dof dynamics",
+        );
+        if stage.aero.moments.is_none() {
+            r.error(
+                format!("{path}.aero.moments"),
+                "is required for 6dof dynamics",
+            );
+        }
+        if stage.control.is_none() {
+            r.error(format!("{path}.control"), "is required for 6dof dynamics");
+        }
+        return;
+    };
+    let m = |key: &str| format!("{path}.mass_properties.{key}");
+    if mp.estimate == Some(MassEstimate::UniformCylinder) {
+        if mp
+            .source
+            .as_ref()
+            .is_some_and(|s| *s != super::DataSource::Estimated)
+        {
+            r.error(
+                m("source"),
+                "must be estimated when estimate is uniform_cylinder",
+            );
+        }
+        r.warn(
+            m("estimate"),
+            "uniform-cylinder mass properties are estimated and are not validated vehicle data",
+        );
+    } else {
+        if mp.source.is_none() {
+            r.error(m("source"), "is required for supplied 6dof mass properties");
+        }
+        for (key, curve) in [
+            ("cg_sta_m", mp.cg_sta_m.as_ref()),
+            ("ixx_kg_m2", mp.ixx_kg_m2.as_ref()),
+            ("iyy_kg_m2", mp.iyy_kg_m2.as_ref()),
+            ("izz_kg_m2", mp.izz_kg_m2.as_ref()),
+        ] {
+            match curve {
+                Some(c) => r.curve(
+                    &m(key),
+                    c,
+                    |v| v.is_finite() && (key == "cg_sta_m" || v > 0.0),
+                    "must be finite (and inertia positive)",
+                ),
+                None => r.error(m(key), "is required for supplied 6dof mass properties"),
+            }
+        }
+        r.finite3(&m("cg_offset_m"), &mp.cg_offset_m);
+    }
+    if stage.aero.moments.is_none() {
+        r.error(
+            format!("{path}.aero.moments"),
+            "is required for 6dof dynamics",
+        );
+    }
+    match &stage.control {
+        None => r.error(format!("{path}.control"), "is required for 6dof dynamics"),
+        Some(Control::PdTvc {
+            wn_rad_s,
+            zeta,
+            gimbal_limit_deg,
+            gimbal_rate_limit_deg_s,
+            actuator_bandwidth_rad_s,
+        }) => {
+            r.positive(&format!("{path}.control.wn_rad_s"), *wn_rad_s);
+            r.non_negative(&format!("{path}.control.zeta"), *zeta);
+            r.non_negative(
+                &format!("{path}.control.gimbal_limit_deg"),
+                *gimbal_limit_deg,
+            );
+            r.non_negative(
+                &format!("{path}.control.gimbal_rate_limit_deg_s"),
+                *gimbal_rate_limit_deg_s,
+            );
+            r.non_negative(
+                &format!("{path}.control.actuator_bandwidth_rad_s"),
+                *actuator_bandwidth_rad_s,
+            );
+        }
+        _ => {}
+    }
 }
 
 fn validate_stage(r: &mut Report, path: &str, stage: &Stage, last: bool) {
@@ -405,5 +501,16 @@ mod tests {
                 {"mass_initial_kg": 20}]"#,
         ));
         assert_eq!(report.errors[0].path, "stages[0].jettisons[0].time_s");
+    }
+
+    #[test]
+    fn sixdof_requires_explicit_vehicle_data() {
+        let mut c = config(r#"[{"mass_initial_kg": 100}]"#);
+        c.dynamics.mode = DynamicsMode::SixDof;
+        let report = validate(&c);
+        let paths: Vec<&str> = report.errors.iter().map(|e| e.path.as_str()).collect();
+        assert!(paths.contains(&"stages[0].mass_properties"));
+        assert!(paths.contains(&"stages[0].aero.moments"));
+        assert!(paths.contains(&"stages[0].control"));
     }
 }

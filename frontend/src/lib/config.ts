@@ -47,7 +47,43 @@ export interface Aero {
   /** CN over Mach × angle of attack; replaces `cn_alpha_per_rad` */
   cn_table?: Surface
   ballistic_coefficient_kg_m2?: number
+  moments?: AeroMoments
 }
+
+export interface AeroMoments {
+  cp_sta_m?: Surface
+  cm_pitch_per_rad?: Curve
+  cm_yaw_per_rad?: Curve
+  cl_roll?: number
+  clp?: number
+  cmq?: number
+  cnr?: number
+}
+
+export interface MassProperties {
+  source?: 'supplied' | 'estimated'
+  estimate?: 'uniform_cylinder'
+  cg_sta_m?: Curve
+  cg_offset_m?: [number, number, number]
+  ixx_kg_m2?: Curve
+  iyy_kg_m2?: Curve
+  izz_kg_m2?: Curve
+  ixy_kg_m2?: Curve
+  ixz_kg_m2?: Curve
+  iyz_kg_m2?: Curve
+}
+
+export type Control =
+  | { type: 'prescribed' }
+  | { type: 'none' }
+  | {
+      type: 'pd_tvc'
+      wn_rad_s: number
+      zeta?: number
+      gimbal_limit_deg: number
+      gimbal_rate_limit_deg_s?: number
+      actuator_bandwidth_rad_s?: number
+    }
 
 export interface Jettison {
   display_name?: DisplayName | null
@@ -94,6 +130,8 @@ export interface Stage {
   separation_time_s?: number
   jettisons?: Jettison[]
   thrust_trim?: ThrustTrim
+  mass_properties?: MassProperties
+  control?: Control
 }
 
 export interface Config {
@@ -103,6 +141,10 @@ export interface Config {
     end_time_s: number
     output_step_s?: number
     integrator?: Integrator
+  }
+  dynamics?: {
+    mode?: '3dof' | '6dof'
+    initial_rates_rad_s?: [number, number, number]
   }
   launch: {
     latitude_deg: number

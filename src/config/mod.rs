@@ -10,16 +10,18 @@
 //! `Vehicle::from_config` (src/vehicle.rs) turns a configuration into the
 //! model the simulator flies; [`validate`] reports errors and warnings.
 
+mod eop;
 mod legacy;
 mod pretty;
 pub mod table;
 mod time;
 mod validate;
 
+pub use eop::{EarthOrientation, EarthOrientationTable};
 pub use legacy::{LegacyConversion, convert_legacy, is_legacy};
 pub use pretty::to_pretty_json;
 pub use table::{Curve, DirSource, MemorySource, NoFiles, Surface, Table, TableSource};
-pub use time::UtcTime;
+pub use time::{JulianDate, LeapSecond, LeapSeconds, UtcTime};
 pub use validate::{Issue, Report, validate};
 
 use crate::physics::atmosphere::AtmosphereKind;
@@ -36,6 +38,9 @@ pub struct Config {
     /// Vehicle or case name
     pub name: String,
     pub simulation: Simulation,
+    /// Translational-only (legacy) or rigid-body flight dynamics.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub dynamics: Dynamics,
     pub launch: Launch,
     #[serde(default, skip_serializing_if = "is_default")]
     pub atmosphere: Atmosphere,
@@ -48,6 +53,40 @@ pub struct Config {
     pub presentation: Option<VehiclePresentation>,
     /// Calculation intervals in flight order (ordinary serial stages are one interval each)
     pub stages: Vec<Stage>,
+}
+
+/// Flight-dynamics model.  Keeping this outside `simulation` makes it clear
+/// that it changes the physical model, rather than merely numerical settings.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(deny_unknown_fields)]
+pub struct Dynamics {
+    #[serde(default)]
+    pub mode: DynamicsMode,
+    /// Initial body angular rate [rad/s].  Omitted means zero additional
+    /// rate; the prescribed command rate is supplied by the 6DoF solver.
+    #[serde(default, skip_serializing_if = "is_zero3")]
+    pub initial_rates_rad_s: [f64; 3],
+}
+
+impl Default for Dynamics {
+    fn default() -> Self {
+        Self {
+            mode: DynamicsMode::ThreeDof,
+            initial_rates_rad_s: [0.0; 3],
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "lowercase")]
+pub enum DynamicsMode {
+    #[default]
+    #[serde(rename = "3dof")]
+    ThreeDof,
+    #[serde(rename = "6dof")]
+    SixDof,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -264,6 +303,69 @@ pub struct Stage {
     /// Gimbal the thrust to balance the aerodynamic moment
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub thrust_trim: Option<ThrustTrim>,
+    /// Required for a 6DoF run.  Properties are about the instantaneous CG
+    /// in body axes and use the stage-local clock.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mass_properties: Option<MassProperties>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub control: Option<Control>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "lowercase")]
+pub enum DataSource {
+    Supplied,
+    Estimated,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(deny_unknown_fields)]
+pub struct MassProperties {
+    #[serde(default)]
+    pub source: Option<DataSource>,
+    /// Explicit demonstration-only helper.  It is always reported as
+    /// estimated, even if `source` was omitted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub estimate: Option<MassEstimate>,
+    pub cg_sta_m: Option<Curve>,
+    #[serde(default, skip_serializing_if = "is_zero3")]
+    pub cg_offset_m: [f64; 3],
+    pub ixx_kg_m2: Option<Curve>,
+    pub iyy_kg_m2: Option<Curve>,
+    pub izz_kg_m2: Option<Curve>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ixy_kg_m2: Option<Curve>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ixz_kg_m2: Option<Curve>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub iyz_kg_m2: Option<Curve>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum MassEstimate {
+    UniformCylinder,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Control {
+    Prescribed,
+    None,
+    PdTvc {
+        wn_rad_s: f64,
+        #[serde(default = "one")]
+        zeta: f64,
+        gimbal_limit_deg: f64,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        gimbal_rate_limit_deg_s: f64,
+        #[serde(default, skip_serializing_if = "is_zero")]
+        actuator_bandwidth_rad_s: f64,
+    },
 }
 
 /// Rocket engine of a stage. Thrust = vacuum thrust - exit area x ambient
@@ -313,6 +415,9 @@ pub struct Aero {
     /// (drag deceleration = dynamic pressure / coefficient)
     #[serde(default = "default_ballistic")]
     pub ballistic_coefficient_kg_m2: f64,
+    /// Moment data used only by the opt-in 6DoF model.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub moments: Option<AeroMoments>,
 }
 
 impl Default for Aero {
@@ -324,8 +429,31 @@ impl Default for Aero {
             cn_alpha_per_rad: Curve::Constant(0.0),
             cn_table: None,
             ballistic_coefficient_kg_m2: default_ballistic(),
+            moments: None,
         }
     }
+}
+
+/// Aerodynamic moments about the instantaneous centre of gravity.  A centre
+/// of pressure table reuses the same Mach-by-angle convention as thrust trim.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(deny_unknown_fields)]
+pub struct AeroMoments {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cp_sta_m: Option<Surface>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cm_pitch_per_rad: Option<Curve>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cm_yaw_per_rad: Option<Curve>,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub cl_roll: f64,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub clp: f64,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub cmq: f64,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub cnr: f64,
 }
 
 /// Motion of a stage while its engine is off
